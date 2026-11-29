@@ -1,6 +1,7 @@
 from datetime import date, datetime
 from decimal import Decimal
-from flask import Flask, jsonify, request
+import os
+from flask import Flask, jsonify, request, send_from_directory
 from werkzeug.exceptions import HTTPException
 import mysql.connector
 
@@ -31,7 +32,8 @@ REPORTS = [
         WHERE a.AttendanceStatus='Absent' GROUP BY s.StudentID, s.Name ORDER BY Absences DESC"""),
 ]
 
-app = Flask(__name__, static_folder='static', static_url_path='')
+DIST_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'frontend', 'dist')
+app = Flask(__name__, static_folder=DIST_DIR, static_url_path='')
 
 
 def clean(v):
@@ -71,7 +73,17 @@ def err(e):
 
 @app.get('/')
 def home():
-    return app.send_static_file('index.html')
+    return send_from_directory(DIST_DIR, 'index.html')
+
+
+@app.get('/<path:path>')
+def static_proxy(path):
+    if path.startswith('api/'):
+        return jsonify(error='Not found'), 404
+    file_path = os.path.join(DIST_DIR, path)
+    if os.path.isfile(file_path):
+        return send_from_directory(DIST_DIR, path)
+    return send_from_directory(DIST_DIR, 'index.html')
 
 
 @app.get('/api/dashboard')

@@ -33,3 +33,7 @@ desktop.ini
 
 # Logs
 *.log
+
+# Node / React frontend
+node_modules/
+hostel_mess_app/frontend/dist/
