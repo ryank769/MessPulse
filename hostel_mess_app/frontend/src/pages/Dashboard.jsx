@@ -95,8 +95,8 @@ export default function Dashboard({ dark, onToast }) {
       </div>
 
       <div className="kpi-grid">
-        <div className="kpi" style={{ '--kpi-color': c.ac }}>
-          <div className="kpi-icon">
+        <div className="kpi">
+          <div className="kpi-icon" style={{ '--kpi-icon-color': c.ac }}>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
               <circle cx="9" cy="7" r="4" />
@@ -111,8 +111,8 @@ export default function Dashboard({ dark, onToast }) {
           <div className="kpi-sub">Registered residents</div>
         </div>
 
-        <div className="kpi" style={{ '--kpi-color': c.green }}>
-          <div className="kpi-icon">
+        <div className="kpi">
+          <div className="kpi-icon" style={{ '--kpi-icon-color': c.ac }}>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M3 2h18" />
               <rect x="3" y="6" width="18" height="16" rx="2" />
@@ -126,8 +126,8 @@ export default function Dashboard({ dark, onToast }) {
           <div className="kpi-sub">Meals served</div>
         </div>
 
-        <div className="kpi" style={{ '--kpi-color': c.orange }}>
-          <div className="kpi-icon">
+        <div className="kpi">
+          <div className="kpi-icon" style={{ '--kpi-icon-color': c.green }}>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
             </svg>
@@ -139,8 +139,8 @@ export default function Dashboard({ dark, onToast }) {
           <div className="kpi-sub">Overall attendance rate</div>
         </div>
 
-        <div className="kpi" style={{ '--kpi-color': c.ac2 }}>
-          <div className="kpi-icon">
+        <div className="kpi">
+          <div className="kpi-icon" style={{ '--kpi-icon-color': c.orange }}>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
             </svg>
@@ -152,8 +152,8 @@ export default function Dashboard({ dark, onToast }) {
           <div className="kpi-sub">Out of 5 stars</div>
         </div>
 
-        <div className="kpi" style={{ '--kpi-color': c.red }}>
-          <div className="kpi-icon">
+        <div className="kpi kpi-alert">
+          <div className="kpi-icon" style={{ '--kpi-icon-color': c.red }}>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <polyline points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3" />
             </svg>
@@ -169,25 +169,25 @@ export default function Dashboard({ dark, onToast }) {
       <div className="chart-grid" key={dark ? 'dark' : 'light'}>
         <div className="card">
           <div className="card-header">
-            <h3>🗑 Waste per Dish (kg)</h3>
+            <h3>Waste per Dish (kg)</h3>
             <span className="badge">Bar</span>
           </div>
-          <BarChart labels={wasteLabels} values={wasteValues} label="Waste (kg)" color={c.red} />
+          <BarChart labels={wasteLabels} values={wasteValues} label="Waste (kg)" color={c.red} highlightMax />
         </div>
 
         <div className="card">
           <div className="card-header">
-            <h3>⭐ Average Rating per Meal</h3>
+            <h3>Average Rating per Meal</h3>
             <span className="badge">Line</span>
           </div>
-          <LineChart labels={ratingLabels} values={ratingValues} label="Avg Rating" color={c.ac2} />
+          <LineChart labels={ratingLabels} values={ratingValues} label="Avg Rating" color={c.ac} />
         </div>
       </div>
 
       <div className="chart-grid" key={`bottom-${dark ? 'dark' : 'light'}`}>
         <div className="card">
           <div className="card-header">
-            <h3>🍽 Waste Distribution</h3>
+            <h3>Waste Distribution</h3>
             <span className="badge">Doughnut</span>
           </div>
           <DoughnutChart
@@ -198,10 +198,10 @@ export default function Dashboard({ dark, onToast }) {
 
         <div className="card">
           <div className="card-header">
-            <h3>📊 Top 5 Most Wasted Dishes</h3>
+            <h3>Top 5 Most Wasted Dishes</h3>
             <span className="badge">Table</span>
           </div>
-          <RichTable rows={top5} pageSize={5} />
+          <RichTable rows={top5} pageSize={5} highlightMaxKey="TotalWaste" />
         </div>
       </div>
     </>

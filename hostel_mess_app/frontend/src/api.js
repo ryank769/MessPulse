@@ -40,14 +40,15 @@ export async function api(url, options) {
 export function getThemeColors() {
   const s = getComputedStyle(document.documentElement);
   return {
-    ac: s.getPropertyValue('--ac').trim() || '#4f8ef7',
-    ac2: s.getPropertyValue('--ac2').trim() || '#7c3aed',
-    green: s.getPropertyValue('--green').trim() || '#10b981',
-    orange: s.getPropertyValue('--orange').trim() || '#f59e0b',
-    red: s.getPropertyValue('--red').trim() || '#ef4444',
-    tx: s.getPropertyValue('--tx').trim() || '#1b1f2e',
-    mut: s.getPropertyValue('--mut').trim() || '#6b7280',
-    bd: s.getPropertyValue('--bd').trim() || '#e5e7eb',
-    card: s.getPropertyValue('--card').trim() || '#fff',
+    ac: s.getPropertyValue('--ac').trim() || '#60A5FA',
+    ac2: s.getPropertyValue('--ac2').trim() || '#A78BFA',
+    green: s.getPropertyValue('--green').trim() || '#2DD4BF',
+    orange: s.getPropertyValue('--orange').trim() || '#FBBF24',
+    red: s.getPropertyValue('--red').trim() || '#F87171',
+    tx: s.getPropertyValue('--tx').trim() || '#E2E8F0',
+    mut: s.getPropertyValue('--mut').trim() || '#94A3B8',
+    bd: s.getPropertyValue('--bd').trim() || '#263449',
+    divider: s.getPropertyValue('--divider').trim() || '#304158',
+    card: s.getPropertyValue('--card').trim() || '#141E30',
   };
 }

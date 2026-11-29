@@ -25,9 +25,21 @@ ChartJS.register(
   Filler
 );
 
-export function BarChart({ labels, values, label = '', color }) {
+export function BarChart({ labels, values, label = '', color, highlightMax = false }) {
   const c = getThemeColors();
   const baseColor = color || c.ac;
+  const maxVal = values.length ? Math.max(...values) : 0;
+
+  const backgroundColor = labels.map((_, i) => {
+    if (highlightMax) {
+      return values[i] === maxVal && maxVal > 0
+        ? baseColor
+        : `color-mix(in srgb, ${baseColor} 42%, transparent)`;
+    }
+    return i === 0
+      ? baseColor
+      : `color-mix(in srgb, ${baseColor} ${Math.max(35, 72 - i * 6)}%, transparent)`;
+  });
 
   const data = {
     labels,
@@ -35,10 +47,8 @@ export function BarChart({ labels, values, label = '', color }) {
       {
         label,
         data: values,
-        backgroundColor: labels.map((_, i) =>
-          i === 0 ? baseColor : `color-mix(in srgb, ${baseColor} ${Math.max(20, 70 - i * 8)}%, transparent)`
-        ),
-        borderRadius: 7,
+        backgroundColor,
+        borderRadius: 6,
         borderSkipped: false,
       },
     ],
@@ -70,11 +80,12 @@ export function LineChart({ labels, values, label = '', color }) {
         label,
         data: values,
         borderColor: baseColor,
-        backgroundColor: `color-mix(in srgb, ${baseColor} 15%, transparent)`,
-        tension: 0.4,
+        backgroundColor: `color-mix(in srgb, ${baseColor} 12%, transparent)`,
+        borderWidth: 2,
+        tension: 0.35,
         fill: true,
-        pointRadius: 4,
-        pointHoverRadius: 6,
+        pointRadius: 3.5,
+        pointHoverRadius: 5.5,
         pointBackgroundColor: baseColor,
       },
     ],
@@ -100,9 +111,9 @@ export function DoughnutChart({ labels, values, colors }) {
     datasets: [
       {
         data: values,
-        backgroundColor: colors || [c.ac, c.green, c.orange, c.red, c.ac2],
+        backgroundColor: colors || [c.ac, c.green, c.orange, c.ac2, c.red, c.mut],
         borderWidth: 0,
-        hoverOffset: 6,
+        hoverOffset: 4,
       },
     ],
   };

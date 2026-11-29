@@ -7,11 +7,11 @@ import Reports from './pages/Reports';
 
 export default function App() {
   const [activeTab, setActiveTab] = useState('dash');
-  const [dark, setDark] = useState(() => window.matchMedia('(prefers-color-scheme: dark)').matches);
+  const [dark, setDark] = useState(true);
   const [toasts, setToasts] = useState([]);
 
   useEffect(() => {
-    document.documentElement.dataset.theme = dark ? 'dark' : '';
+    document.documentElement.dataset.theme = dark ? '' : 'light';
   }, [dark]);
 
   const addToast = useCallback((msg, type = 'ok') => {

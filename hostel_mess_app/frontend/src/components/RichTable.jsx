@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 
-export default function RichTable({ rows, pageSize = 20, onDelete, onError }) {
+export default function RichTable({ rows, pageSize = 20, highlightMaxKey, onDelete, onError }) {
   const [page, setPage] = useState(0);
   const [sortCol, setSortCol] = useState(null);
   const [asc, setAsc] = useState(true);
@@ -15,6 +15,12 @@ export default function RichTable({ rows, pageSize = 20, onDelete, onError }) {
       return asc ? cmp : -cmp;
     });
   }, [rows, sortCol, asc]);
+
+  const maxHighlightValue = useMemo(() => {
+    if (!highlightMaxKey || !rows.length) return null;
+    const nums = rows.map((r) => Number(r[highlightMaxKey])).filter((n) => !Number.isNaN(n));
+    return nums.length ? Math.max(...nums) : null;
+  }, [rows, highlightMaxKey]);
 
   if (!rows.length) {
     return (
@@ -64,6 +70,9 @@ export default function RichTable({ rows, pageSize = 20, onDelete, onError }) {
     if (key === 'Rating') {
       const n = Math.round(Number(value) || 0);
       return '★'.repeat(n) + '☆'.repeat(Math.max(0, 5 - n));
+    }
+    if (highlightMaxKey && key === highlightMaxKey && maxHighlightValue !== null && Number(value) === maxHighlightValue) {
+      return <span className="waste-alert-val">{value}</span>;
     }
     return value ?? '';
   };
