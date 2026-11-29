@@ -1,92 +1,139 @@
-# MessPulse — Hostel Mess Management System
+# 🍽️ MessPulse
+### Smart Hostel Mess Management & Analytics Platform
 
-**MessPulse** is a full-stack web application for managing hostel mess operations, tracking meal attendance, student feedback, food preparation, consumption, waste, and ingredient inventory.
+**Making hostel mess operations smarter, more efficient, and data-driven.**
 
-Built with a **React + Vite frontend** and a **Flask + MySQL backend**.
+MessPulse is a full-stack web application designed to streamline hostel mess management through centralized data management, interactive analytics, and operational insights. From tracking meal attendance and student feedback to monitoring food consumption, waste, and ingredient inventory, MessPulse brings the entire mess ecosystem into one unified platform.
 
-## Team Members
+Built with **React, Flask, and MySQL**, MessPulse transforms everyday mess operations into actionable insights.
 
-| Name | Student ID |
-|---|---|
-| Ryan Kapoor | 1024150188 |
-| Vihaan Mittal | 1024150189 |
-| Mridul Sharma | 1024150204 |
+---
 
-## Features
+## 👥 Team
 
-### 1. Dashboard
+| Team Member | Student ID |
+|:---|:---:|
+| **Ryan Kapoor** | 1024150188 |
+| **Vihaan Mittal** | 1024150189 |
+| **Mridul Sharma** | 1024150204 |
 
-- Live KPI cards displaying:
-  - Total Students
-  - Total Meals
-  - Attendance Percentage
-  - Average Rating
-  - Total Food Waste (kg)
-- Interactive Chart.js visualizations:
-  - Waste per Dish (Bar Chart)
-  - Average Rating per Meal (Line Chart)
-  - Waste Distribution (Doughnut Chart)
-- Top 5 Most Wasted Dishes table.
+---
 
-### 2. Reports
+## ✨ Key Features
 
-Eight built-in analytical reports:
+### 📊 1. Interactive Dashboard
 
-1. Attendance per Meal
-2. Hostel-wise Attendance %
-3. Average Rating per Meal
-4. Total Waste per Dish
-5. Waste above 15%
-6. Prepared vs Consumed
-7. Low Stock Ingredients (< 10)
-8. Absences per Student
+A centralized overview of hostel mess performance, providing essential operational metrics at a glance.
 
-Additional functionality:
-- Real-time row filtering.
-- Sortable columns.
-- Pagination.
-- Automatically generated charts.
-- CSV export.
+**Key Performance Indicators**
+- Total Students
+- Total Meals
+- Attendance Percentage
+- Average Student Rating
+- Total Food Waste (kg)
 
-### 3. Manage Data
+**Data Visualizations**
+- Bar Chart — Waste per Dish
+- Line Chart — Average Rating per Meal
+- Doughnut Chart — Waste Distribution
+- Top 5 Most Wasted Dishes
 
-- View, search, add, and delete records across all 14 database tables.
-- Dynamic schema-driven forms.
-- Support for ENUM dropdowns, dates, and numeric fields.
-- Primary key indicators.
+### 📈 2. Analytical Reports
 
-Supported database tables:
+Eight built-in reports designed to help analyze mess operations and identify areas for improvement.
 
-`Hostel`, `Student`, `Menu`, `Meal`, `Dish`, `MealDish`, `Attendance`, `Feedback`, `FoodPreparation`, `FoodConsumption`, `FoodWaste`, `Ingredient`, `DishIngredient`, `Inventory`.
+| # | Report | Insights |
+|:--:|---|---|
+| 01 | Attendance per Meal | Meal participation trends |
+| 02 | Hostel-wise Attendance % | Hostel-level comparisons |
+| 03 | Average Rating per Meal | Student satisfaction |
+| 04 | Total Waste per Dish | Dish-wise food waste |
+| 05 | Waste Above 15% | High-waste identification |
+| 06 | Prepared vs Consumed | Food utilization |
+| 07 | Low Stock Ingredients | Inventory alerts below 10 |
+| 08 | Absences per Student | Individual attendance patterns |
 
-### 4. Theme Support
+**Reporting capabilities**
+- Real-time row filtering
+- Sortable columns
+- Pagination
+- Automatically generated charts
+- CSV export
 
-- Light and Dark mode.
-- Automatically detects system preference.
+### 🗄️ 3. Dynamic Database Management
+
+Manage the underlying database through a centralized interface supporting all **14 database tables**.
+
+- View, search, add, and delete records.
+- Dynamic forms generated from database schema.
+- ENUM fields rendered as dropdowns.
+- Support for date and numeric inputs.
+- Primary key identification.
+
+**Supported Tables**
+
+`Hostel` · `Student` · `Menu` · `Meal` · `Dish` · `MealDish` · `Attendance` · `Feedback` · `FoodPreparation` · `FoodConsumption` · `FoodWaste` · `Ingredient` · `DishIngredient` · `Inventory`
+
+### 🎨 4. Adaptive Theme Experience
+
+- Light and Dark themes.
+- Automatic system theme detection.
 - Manual theme switching.
+- Consistent, responsive interface.
 
-## Tech Stack
+---
 
-| Component | Technologies |
+## 🛠️ Technology Stack
+
+| Layer | Technologies |
 |---|---|
 | Frontend | React 19, JavaScript, Vite |
-| UI Styling | CSS |
-| Data Visualization | Chart.js, react-chartjs-2 |
+| Styling | CSS |
+| Visualization | Chart.js, react-chartjs-2 |
 | Backend | Python, Flask |
 | Database | MySQL |
-| Database Connectivity | mysql-connector-python |
+| Connectivity | mysql-connector-python |
 | Version Control | Git, GitHub |
 
-## Project Structure
+---
+
+## 🏗️ Application Architecture
+
+MessPulse follows a full-stack architecture in which the React frontend communicates with a Flask REST API, which retrieves and manages data stored in MySQL.
+
+```text
+              ┌──────────────────────┐
+              │     React + Vite     │
+              │      Frontend        │
+              └──────────┬───────────┘
+                         │
+                         │ HTTP / REST API
+                         ▼
+              ┌──────────────────────┐
+              │      Flask API       │
+              │       Backend        │
+              └──────────┬───────────┘
+                         │
+                         │ SQL Queries
+                         ▼
+              ┌──────────────────────┐
+              │        MySQL         │
+              │       Database       │
+              └──────────────────────┘
+```
+
+---
+
+## 📁 Project Structure
 
 ```text
 Messpluss/
 └── hostel_mess_app/
-    ├── app.py                  # Flask API server
-    ├── hostel_mess.sql         # Database schema and views
-    ├── seed_data.sql           # Sample dataset
-    ├── generate_data.py        # Synthetic data generator
-    ├── requirements.txt        # Python dependencies
+    ├── app.py
+    ├── hostel_mess.sql
+    ├── seed_data.sql
+    ├── generate_data.py
+    ├── requirements.txt
     │
     ├── frontend/
     │   ├── src/
@@ -94,18 +141,15 @@ Messpluss/
     │   │   ├── App.jsx
     │   │   ├── main.jsx
     │   │   ├── index.css
-    │   │   │
     │   │   ├── components/
     │   │   │   ├── Sidebar.jsx
     │   │   │   ├── RichTable.jsx
     │   │   │   ├── Charts.jsx
     │   │   │   └── ToastContainer.jsx
-    │   │   │
     │   │   └── pages/
     │   │       ├── Dashboard.jsx
     │   │       ├── Reports.jsx
     │   │       └── ManageData.jsx
-    │   │
     │   ├── index.html
     │   ├── package.json
     │   └── vite.config.js
@@ -114,16 +158,20 @@ Messpluss/
         └── index.html
 ```
 
-## Setup and Installation
+---
+
+## 🚀 Getting Started
+
+Follow these steps to run MessPulse locally.
 
 ### Prerequisites
 
-Make sure the following are installed:
+Ensure you have the following installed:
 
-- Python 3.x
-- Node.js and npm
-- MySQL Server
-- Git
+- [Python 3.x](https://www.python.org/downloads/)
+- [Node.js and npm](https://nodejs.org/)
+- [MySQL Server](https://dev.mysql.com/downloads/mysql/)
+- [Git](https://git-scm.com/)
 
 ### 1. Clone the Repository
 
@@ -132,44 +180,42 @@ git clone https://github.com/ryank769/Messpluss.git
 cd Messpluss
 ```
 
-### 2. Database Setup (MySQL)
+### 2. Configure the Database
 
-Import the database schema and sample data:
+Import the schema and sample data into MySQL:
 
 ```bash
 mysql -u root -p < hostel_mess_app/hostel_mess.sql
 mysql -u root -p hostel_mess < hostel_mess_app/seed_data.sql
 ```
 
-Update the database connection dictionary (`DB`) in `hostel_mess_app/app.py` according to your MySQL credentials.
+Update the database connection configuration (`DB`) in `hostel_mess_app/app.py` with your local MySQL credentials.
 
-### 3. Backend Setup (Python / Flask)
+### 3. Set Up the Backend
 
-Create and activate a virtual environment:
+Create a Python virtual environment:
 
 ```bash
 python -m venv .venv
 ```
 
-**Windows PowerShell:**
-
+**Windows PowerShell**
 ```powershell
 .venv\Scripts\Activate.ps1
 ```
 
-**macOS / Linux:**
-
+**macOS / Linux**
 ```bash
 source .venv/bin/activate
 ```
 
-Install Python dependencies:
+Install dependencies:
 
 ```bash
 pip install -r hostel_mess_app/requirements.txt
 ```
 
-### 4. Frontend Setup (React + Vite)
+### 4. Set Up the Frontend
 
 Navigate to the frontend directory:
 
@@ -183,17 +229,15 @@ Install dependencies:
 npm install
 ```
 
-Build the React application:
+Build the frontend:
 
 ```bash
 npm run build
 ```
 
-### 5. Run the Application
+### 5. Launch MessPulse
 
 **Production Mode**
-
-Flask serves the built React application from `frontend/dist`.
 
 From the project root:
 
@@ -201,7 +245,7 @@ From the project root:
 python hostel_mess_app/app.py
 ```
 
-Open your browser:
+Open:
 
 ```text
 http://127.0.0.1:5000
@@ -215,38 +259,45 @@ Run the Flask backend in one terminal:
 python hostel_mess_app/app.py
 ```
 
-Run the Vite development server in another terminal:
+Run the React development server in another terminal:
 
 ```bash
 cd hostel_mess_app/frontend
 npm run dev
 ```
 
-Use the local Vite URL displayed in your terminal.
+Open the Vite URL displayed in your terminal.
 
-## API Endpoints
+---
+
+## 🔌 API Reference
+
+MessPulse exposes REST API endpoints for dashboard analytics, reporting, and database operations.
 
 | Method | Endpoint | Description |
-|---|---|---|
-| GET | `/api/dashboard` | Summary KPIs, waste per dish, and meal ratings |
-| GET | `/api/reports` | List available report titles |
-| GET | `/api/report/<index>` | Execute and return report rows |
-| GET | `/api/schema/<table>` | Retrieve column metadata for a table |
-| GET | `/api/table/<table>` | Fetch up to 500 rows from a table |
-| POST | `/api/table/<table>` | Insert a new row into a table |
-| DELETE | `/api/table/<table>` | Delete a row using its primary key |
+|:---:|---|---|
+| `GET` | `/api/dashboard` | Retrieve dashboard KPIs and chart data |
+| `GET` | `/api/reports` | List available analytical reports |
+| `GET` | `/api/report/<index>` | Execute a report and retrieve results |
+| `GET` | `/api/schema/<table>` | Retrieve database column metadata |
+| `GET` | `/api/table/<table>` | Fetch up to 500 records |
+| `POST` | `/api/table/<table>` | Insert a database record |
+| `DELETE` | `/api/table/<table>` | Delete a record using its primary key |
 
-## Application Highlights
+---
 
-- Full-stack architecture combining React and Flask.
-- Interactive operational dashboard.
-- Data-driven analytical reporting.
-- Dynamic database table management.
-- Food waste monitoring and analysis.
-- Inventory tracking.
-- Responsive light and dark themes.
+## 💡 Project Highlights
 
-## Contributors
+- **Centralized Management:** Manage hostel mess data through a unified interface.
+- **Data-Driven Decisions:** Analyze attendance, satisfaction, consumption, and waste.
+- **Food Waste Monitoring:** Identify dishes with high wastage and improve preparation planning.
+- **Inventory Visibility:** Monitor ingredient stock levels and identify low-stock items.
+- **Operational Analytics:** Convert database records into meaningful reports and visualizations.
+- **Modern Interface:** Responsive dashboard with adaptive light and dark themes.
+
+---
+
+## 🤝 Contributors
 
 Developed collaboratively by:
 
@@ -256,4 +307,11 @@ Developed collaboratively by:
 
 ---
 
-**MessPulse — Making Hostel Mess Management Smarter Through Data.**
+<div align="center">
+
+### 🍽️ MessPulse
+**Smarter Mess Management. Better Insights. Less Waste.**
+
+*Built with React, Flask & MySQL.*
+
+</div>
