@@ -1,0 +1,745 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hostel Mess Manager</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+/* ── Variables ─────────────────────────────── */
+:root{
+  --bg:#f0f4ff;--sidebar:#1e2235;--sidebar-tx:#c8d0e7;--sidebar-ac:#4f8ef7;
+  --card:#fff;--tx:#1b1f2e;--mut:#6b7280;--ac:#4f8ef7;--ac2:#7c3aed;
+  --green:#10b981;--orange:#f59e0b;--red:#ef4444;--bd:#e5e7eb;
+  --shadow:0 2px 12px rgba(0,0,0,.08);--radius:14px;
+}
+[data-theme=dark]{
+  --bg:#0d0f1a;--sidebar:#0a0c14;--sidebar-tx:#8b95b0;--sidebar-ac:#4f8ef7;
+  --card:#151826;--tx:#e2e6f0;--mut:#6b7a9a;--ac:#4f8ef7;--bd:#1f2436;
+  --shadow:0 2px 16px rgba(0,0,0,.4);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:14px/1.5 'Inter',system-ui,sans-serif;background:var(--bg);color:var(--tx);display:flex;min-height:100vh;transition:background .3s}
+
+/* ── Sidebar ───────────────────────────────── */
+#sidebar{
+  width:230px;min-height:100vh;background:var(--sidebar);display:flex;
+  flex-direction:column;padding:0;position:sticky;top:0;flex-shrink:0;
+  transition:width .25s;
+}
+.sb-logo{padding:22px 20px 10px;display:flex;align-items:center;gap:10px;border-bottom:1px solid rgba(255,255,255,.07)}
+.sb-logo svg{width:28px;height:28px;flex-shrink:0}
+.sb-logo span{color:#fff;font-weight:700;font-size:15px;line-height:1.2}
+.sb-logo small{color:var(--sidebar-tx);font-size:11px;display:block}
+nav{padding:16px 10px;flex:1}
+nav a{
+  display:flex;align-items:center;gap:10px;padding:10px 12px;
+  border-radius:10px;color:var(--sidebar-tx);text-decoration:none;
+  font-size:13px;font-weight:500;cursor:pointer;margin-bottom:4px;
+  transition:background .15s,color .15s;border:none;background:none;width:100%;
+}
+nav a:hover{background:rgba(255,255,255,.07);color:#fff}
+nav a.on{background:var(--sidebar-ac);color:#fff;box-shadow:0 2px 8px rgba(79,142,247,.4)}
+nav a svg{width:17px;height:17px;flex-shrink:0;opacity:.85}
+.sb-bottom{padding:12px 10px;border-top:1px solid rgba(255,255,255,.07)}
+.theme-btn{
+  display:flex;align-items:center;gap:8px;width:100%;padding:9px 12px;
+  border-radius:10px;border:none;background:none;color:var(--sidebar-tx);
+  font:inherit;font-size:13px;cursor:pointer;transition:.15s;
+}
+.theme-btn:hover{background:rgba(255,255,255,.07);color:#fff}
+
+/* ── Main ──────────────────────────────────── */
+main{flex:1;padding:28px 28px 40px;min-width:0;overflow:hidden}
+.page-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;flex-wrap:wrap;gap:12px}
+.page-header h2{font-size:22px;font-weight:700;display:flex;align-items:center;gap:10px}
+.page-header h2 svg{width:22px;height:22px;color:var(--ac)}
+.subtitle{color:var(--mut);font-size:13px;margin-top:2px}
+
+/* ── KPI Cards ─────────────────────────────── */
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-bottom:22px}
+.kpi{
+  background:var(--card);border-radius:var(--radius);padding:18px 20px;
+  border:1px solid var(--bd);box-shadow:var(--shadow);
+  display:flex;flex-direction:column;gap:6px;position:relative;overflow:hidden;
+  transition:transform .2s,box-shadow .2s;
+}
+.kpi:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(0,0,0,.12)}
+.kpi::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--kpi-color,var(--ac))}
+.kpi-icon{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--kpi-color,var(--ac)) 12%,transparent);margin-bottom:4px}
+.kpi-icon svg{width:18px;height:18px;color:var(--kpi-color,var(--ac))}
+.kpi small{color:var(--mut);font-size:12px;font-weight:500;text-transform:uppercase;letter-spacing:.5px}
+.kpi strong{font-size:28px;font-weight:700;line-height:1}
+.kpi .kpi-sub{font-size:11px;color:var(--mut)}
+
+/* ── Chart grid ────────────────────────────── */
+.chart-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;margin-bottom:22px}
+.card{background:var(--card);border-radius:var(--radius);padding:20px;border:1px solid var(--bd);box-shadow:var(--shadow)}
+.card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.card-header h3{font-size:14px;font-weight:600}
+.card-header .badge{font-size:11px;padding:3px 8px;border-radius:20px;background:color-mix(in srgb,var(--ac) 12%,transparent);color:var(--ac);font-weight:600}
+canvas{max-width:100%}
+
+/* ── Reports ───────────────────────────────── */
+.report-bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;align-items:center}
+.report-btn{
+  padding:8px 14px;border-radius:8px;border:1px solid var(--bd);background:var(--card);
+  color:var(--tx);cursor:pointer;font:inherit;font-size:13px;font-weight:500;
+  transition:.15s;white-space:nowrap;
+}
+.report-btn:hover{border-color:var(--ac);color:var(--ac)}
+.report-btn.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.search-box{margin-left:auto;position:relative}
+.search-box input{padding:8px 12px 8px 34px;border:1px solid var(--bd);border-radius:8px;background:var(--card);color:var(--tx);font:inherit;font-size:13px;width:220px;transition:border-color .15s}
+.search-box input:focus{outline:none;border-color:var(--ac)}
+.search-box svg{position:absolute;left:9px;top:50%;transform:translateY(-50%);width:16px;height:16px;color:var(--mut);pointer-events:none}
+.report-chart-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+@media(max-width:700px){.report-chart-row{grid-template-columns:1fr}}
+
+/* ── Tables ────────────────────────────────── */
+.tbl-wrap{overflow-x:auto;border-radius:10px;border:1px solid var(--bd)}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th{text-align:left;padding:11px 14px;background:var(--bg);color:var(--mut);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.4px;cursor:pointer;user-select:none;white-space:nowrap;position:sticky;top:0;z-index:1}
+th:hover{color:var(--tx)}
+th .sort-ico{opacity:.4;font-size:11px;margin-left:3px}th.asc .sort-ico::after{content:'▲'}th.desc .sort-ico::after{content:'▼'}th:not(.asc):not(.desc) .sort-ico::after{content:'⇅'}
+td{padding:10px 14px;border-bottom:1px solid var(--bd);white-space:nowrap;transition:background .1s}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:color-mix(in srgb,var(--ac) 4%,var(--card))}
+.badge-pill{display:inline-flex;align-items:center;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:600}
+.pill-green{background:color-mix(in srgb,var(--green) 15%,transparent);color:var(--green)}
+.pill-red{background:color-mix(in srgb,var(--red) 15%,transparent);color:var(--red)}
+.pill-orange{background:color-mix(in srgb,var(--orange) 15%,transparent);color:var(--orange)}
+.pagination{display:flex;align-items:center;gap:6px;margin-top:12px;justify-content:flex-end;flex-wrap:wrap}
+.pag-btn{padding:5px 10px;border-radius:6px;border:1px solid var(--bd);background:var(--card);color:var(--tx);cursor:pointer;font:inherit;font-size:12px;transition:.15s}
+.pag-btn:hover:not(:disabled){border-color:var(--ac);color:var(--ac)}
+.pag-btn.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.pag-btn:disabled{opacity:.4;cursor:not-allowed}
+.pag-info{font-size:12px;color:var(--mut)}
+
+/* ── Manage ────────────────────────────────── */
+.manage-top{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+.table-select{padding:9px 12px;border:1px solid var(--bd);border-radius:8px;background:var(--card);color:var(--tx);font:inherit;font-size:13px;cursor:pointer}
+.table-select:focus{outline:none;border-color:var(--ac)}
+.add-form{background:var(--card);border:1px solid var(--bd);border-radius:var(--radius);padding:20px;margin-top:14px}
+.add-form h4{font-size:13px;font-weight:600;margin-bottom:14px;color:var(--mut)}
+.form-fields{display:flex;flex-wrap:wrap;gap:12px}
+label.fl{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--mut);font-weight:500}
+label.fl span{font-size:11px;text-transform:uppercase;letter-spacing:.4px}
+label.fl input,label.fl select{padding:8px 10px;border:1px solid var(--bd);border-radius:7px;background:var(--bg);color:var(--tx);font:inherit;font-size:13px;width:160px;transition:border-color .15s}
+label.fl input:focus,label.fl select:focus{outline:none;border-color:var(--ac)}
+.btn{padding:9px 18px;border-radius:8px;border:none;background:var(--ac);color:#fff;font:inherit;font-size:13px;font-weight:600;cursor:pointer;transition:opacity .15s,transform .1s;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{opacity:.88}
+.btn:active{transform:scale(.97)}
+.btn-danger{background:var(--red)}
+.btn-ghost{background:none;border:1px solid var(--bd);color:var(--tx)}
+.btn-ghost:hover{border-color:var(--ac);color:var(--ac)}
+button.del-row{background:none;border:none;color:var(--red);cursor:pointer;padding:4px 8px;border-radius:5px;font-size:12px;font-weight:600;transition:background .15s}
+button.del-row:hover{background:color-mix(in srgb,var(--red) 12%,transparent)}
+
+/* ── Toast ─────────────────────────────────── */
+#toast-wrap{position:fixed;top:20px;right:20px;display:flex;flex-direction:column;gap:8px;z-index:9999}
+.toast{padding:12px 18px;border-radius:10px;color:#fff;font-size:13px;font-weight:500;min-width:220px;
+  box-shadow:0 4px 20px rgba(0,0,0,.2);animation:slideIn .25s ease;display:flex;align-items:center;gap:10px}
+.toast.ok{background:var(--green)}.toast.err{background:var(--red)}.toast.info{background:var(--ac)}
+@keyframes slideIn{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:translateX(0)}}
+
+/* ── Spinner ───────────────────────────────── */
+.spinner{display:flex;align-items:center;justify-content:center;padding:40px;gap:10px;color:var(--mut)}
+.spin{width:22px;height:22px;border:3px solid var(--bd);border-top-color:var(--ac);border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ── Misc ──────────────────────────────────── */
+.empty{text-align:center;padding:36px;color:var(--mut);font-size:13px}
+.empty svg{width:36px;height:36px;opacity:.3;margin-bottom:8px;display:block;margin-inline:auto}
+.section-gap{margin-bottom:16px}
+.flex-gap{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+hr{border:none;border-top:1px solid var(--bd);margin:16px 0}
+
+/* ── Responsive ────────────────────────────── */
+@media(max-width:650px){
+  body{flex-direction:column}
+  #sidebar{width:100%;min-height:auto;flex-direction:row;position:static}
+  .sb-logo span,.sb-logo small,.sb-bottom{display:none}
+  nav{display:flex;flex-direction:row;overflow-x:auto;padding:8px;gap:4px;flex:1}
+  nav a{white-space:nowrap;width:auto}
+  main{padding:16px}
+  .kpi-grid{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body>
+
+<!-- ── Sidebar ─────────────────────────── -->
+<div id="sidebar">
+  <div class="sb-logo">
+    <svg viewBox="0 0 24 24" fill="none" stroke="#4f8ef7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>
+    </svg>
+    <div><span>Hostel Mess</span><small>Management System</small></div>
+  </div>
+  <nav>
+    <a data-t="dash" class="on">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+      Dashboard
+    </a>
+    <a data-t="reports">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+      Reports
+    </a>
+    <a data-t="manage">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+      Manage Data
+    </a>
+  </nav>
+  <div class="sb-bottom">
+    <button class="theme-btn" onclick="toggleTheme()">
+      <svg id="theme-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+      Toggle theme
+    </button>
+  </div>
+</div>
+
+<!-- ── Main ─────────────────────────────── -->
+<main id="view"></main>
+<div id="toast-wrap"></div>
+
+<script>
+/* ══════════════════════════════════════
+   UTILS
+══════════════════════════════════════ */
+const $  = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const H   = {'Content-Type':'application/json'};
+
+const api = async (u,o) => {
+  const r = await fetch(u, o), j = await r.json();
+  if(!r.ok) throw new Error(j.error || 'Request failed');
+  return j;
+};
+
+function toast(msg, type='ok') {
+  const icons = {ok:'✓', err:'✕', info:'ℹ'};
+  const t = document.createElement('div');
+  t.className = `toast ${type}`;
+  t.innerHTML = `<span>${icons[type]}</span><span>${esc(msg)}</span>`;
+  $('#toast-wrap').appendChild(t);
+  setTimeout(() => t.remove(), 3200);
+}
+
+function loading() {
+  return `<div class="spinner"><div class="spin"></div> Loading…</div>`;
+}
+
+/* ── Theme ─────────────────────────── */
+let dark = window.matchMedia('(prefers-color-scheme:dark)').matches;
+function applyTheme() {
+  document.documentElement.dataset.theme = dark ? 'dark' : '';
+}
+function toggleTheme() { dark = !dark; applyTheme(); rebuildCharts(); }
+applyTheme();
+
+/* ══════════════════════════════════════
+   CHART HELPERS
+══════════════════════════════════════ */
+const CHARTS = {};
+function destroyChart(id) { if(CHARTS[id]) { CHARTS[id].destroy(); delete CHARTS[id]; } }
+function getColors() {
+  const s = getComputedStyle(document.documentElement);
+  return {
+    ac: s.getPropertyValue('--ac').trim() || '#4f8ef7',
+    ac2: s.getPropertyValue('--ac2').trim() || '#7c3aed',
+    green: s.getPropertyValue('--green').trim() || '#10b981',
+    orange: s.getPropertyValue('--orange').trim() || '#f59e0b',
+    red: s.getPropertyValue('--red').trim() || '#ef4444',
+    tx: s.getPropertyValue('--tx').trim() || '#1b1f2e',
+    mut: s.getPropertyValue('--mut').trim() || '#6b7280',
+    bd: s.getPropertyValue('--bd').trim() || '#e5e7eb',
+    card: s.getPropertyValue('--card').trim() || '#fff',
+  };
+}
+function chartDefaults() {
+  const c = getColors();
+  Chart.defaults.color = c.mut;
+  Chart.defaults.borderColor = c.bd;
+  Chart.defaults.font.family = 'Inter, system-ui, sans-serif';
+  Chart.defaults.font.size = 12;
+}
+let rebuildCharts = () => {};
+
+function barChart(id, labels, values, label='', color) {
+  destroyChart(id);
+  chartDefaults();
+  const c = getColors();
+  color = color || c.ac;
+  CHARTS[id] = new Chart(document.getElementById(id), {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [{
+        label,
+        data: values,
+        backgroundColor: labels.map((_,i) => i===0 ? color :
+          `color-mix(in srgb,${color} ${70-i*8}%,transparent)`),
+        borderRadius: 7,
+        borderSkipped: false,
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: {legend:{display:false}, tooltip:{callbacks:{label:ctx=>`${ctx.parsed.y}`}}},
+      scales: {
+        x:{grid:{display:false}, ticks:{maxRotation:30}},
+        y:{grid:{color:c.bd}, beginAtZero:true}
+      }
+    }
+  });
+}
+
+function doughnutChart(id, labels, values, colors) {
+  destroyChart(id);
+  chartDefaults();
+  const c = getColors();
+  CHARTS[id] = new Chart(document.getElementById(id), {
+    type: 'doughnut',
+    data: {
+      labels,
+      datasets: [{data: values, backgroundColor: colors||[c.ac,c.green,c.orange,c.red,c.ac2],
+        borderWidth:0, hoverOffset:6}]
+    },
+    options: {
+      responsive: true, cutout: '68%',
+      plugins: {legend:{position:'bottom', labels:{boxWidth:11, padding:12}}}
+    }
+  });
+}
+
+function lineChart(id, labels, values, label='', color) {
+  destroyChart(id);
+  chartDefaults();
+  const c = getColors();
+  color = color || c.ac;
+  CHARTS[id] = new Chart(document.getElementById(id), {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [{
+        label,
+        data: values,
+        borderColor: color,
+        backgroundColor: `color-mix(in srgb,${color} 15%,transparent)`,
+        tension: 0.4,
+        fill: true,
+        pointRadius: 4,
+        pointHoverRadius: 6,
+        pointBackgroundColor: color,
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: {legend:{display:false}},
+      scales: {
+        x:{grid:{display:false}, ticks:{maxRotation:30}},
+        y:{grid:{color:c.bd}, beginAtZero:true}
+      }
+    }
+  });
+}
+
+/* ══════════════════════════════════════
+   SORTABLE TABLE HELPER
+══════════════════════════════════════ */
+function makeSortable(tableEl) {
+  let sortCol = null, asc = true;
+  $$('th', tableEl).forEach((th, ci) => {
+    th.innerHTML += `<span class="sort-ico"></span>`;
+    th.onclick = () => {
+      asc = (sortCol === ci) ? !asc : true;
+      sortCol = ci;
+      $$('th', tableEl).forEach(h => h.classList.remove('asc','desc'));
+      th.classList.add(asc ? 'asc' : 'desc');
+      const tbody = tableEl.querySelector('tbody');
+      const rows = [...tbody.querySelectorAll('tr')];
+      rows.sort((a,b) => {
+        const av = a.children[ci]?.textContent.trim() || '';
+        const bv = b.children[ci]?.textContent.trim() || '';
+        const n = parseFloat(av) - parseFloat(bv);
+        return asc ? (isNaN(n) ? av.localeCompare(bv) : n) : (isNaN(n) ? bv.localeCompare(av) : -n);
+      });
+      rows.forEach(r => tbody.appendChild(r));
+    };
+  });
+}
+
+/* ══════════════════════════════════════
+   PAGINATION
+══════════════════════════════════════ */
+function paginate(rows, pageSize=15) {
+  let page = 0;
+  const total = () => Math.ceil(rows.length / pageSize);
+  function slice() { return rows.slice(page*pageSize, (page+1)*pageSize); }
+  return { slice, total, prev:()=>{page=Math.max(0,page-1)}, next:()=>{page=Math.min(total()-1,page+1)}, page:()=>page };
+}
+
+/* ══════════════════════════════════════
+   RICH TABLE RENDER
+══════════════════════════════════════ */
+function richTable(rows, container, opts={}) {
+  if(!rows.length) { container.innerHTML = `<div class="empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>No data found</div>`; return; }
+  const keys = Object.keys(rows[0]);
+  const pag = paginate(rows, opts.pageSize || 20);
+
+  function render() {
+    const slice = pag.slice();
+    const trs = slice.map(r => {
+      const cells = keys.map(k => {
+        const v = r[k];
+        let cell = `<td>${esc(v)}</td>`;
+        // colour-code known status/rating fields
+        if(k==='AttendanceStatus') cell = `<td><span class="badge-pill ${v==='Present'?'pill-green':'pill-red'}">${esc(v)}</span></td>`;
+        else if(k==='Rating') {
+          const stars = '★'.repeat(Math.round(v||0)) + '☆'.repeat(5-Math.round(v||0));
+          cell = `<td title="${esc(v)}">${stars}</td>`;
+        }
+        return cell;
+      }).join('');
+      let del = '';
+      if(opts.onDelete) del = `<td><button class="del-row" data-k='${esc(JSON.stringify(r))}'>✕ Delete</button></td>`;
+      return `<tr>${cells}${del}</tr>`;
+    }).join('');
+
+    const thDel = opts.onDelete ? '<th></th>' : '';
+    container.innerHTML = `
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr>${keys.map(k=>`<th>${esc(k)}</th>`).join('')}${thDel}</tr></thead>
+          <tbody>${trs}</tbody>
+        </table>
+      </div>
+      <div class="pagination">
+        <span class="pag-info">Showing ${pag.page()*( opts.pageSize||20)+1}–${Math.min((pag.page()+1)*(opts.pageSize||20), rows.length)} of ${rows.length}</span>
+        <button class="pag-btn" id="pprev" ${pag.page()===0?'disabled':''}>‹ Prev</button>
+        ${Array.from({length:pag.total()},(_,i)=>`<button class="pag-btn${i===pag.page()?' on':''}" data-pg="${i}">${i+1}</button>`).join('')}
+        <button class="pag-btn" id="pnext" ${pag.page()>=pag.total()-1?'disabled':''}>Next ›</button>
+      </div>`;
+
+    makeSortable(container.querySelector('table'));
+
+    container.querySelectorAll('[data-pg]').forEach(b => b.onclick = () => { pag.page = ()=>parseInt(b.dataset.pg); /* override */ render(); });
+    const pp = container.querySelector('#pprev'), pn = container.querySelector('#pnext');
+    if(pp) pp.onclick = () => { pag.prev(); render(); };
+    if(pn) pn.onclick = () => { pag.next(); render(); };
+
+    if(opts.onDelete) {
+      container.querySelectorAll('[data-k]').forEach(b => b.onclick = async () => {
+        if(!confirm('Delete this row?')) return;
+        try { await opts.onDelete(JSON.parse(b.dataset.k)); toast('Row deleted'); }
+        catch(e) { toast(e.message, 'err'); }
+      });
+    }
+  }
+  render();
+}
+
+/* ══════════════════════════════════════
+   DASHBOARD
+══════════════════════════════════════ */
+async function dash() {
+  const view = $('#view');
+  view.innerHTML = loading();
+  const d = await api('/api/dashboard');
+  const s = d.stats;
+  const c = getColors();
+
+  view.innerHTML = `
+  <div class="page-header">
+    <div>
+      <h2>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+        Dashboard
+      </h2>
+      <div class="subtitle">Live overview of your hostel mess operations</div>
+    </div>
+    <button class="btn btn-ghost" onclick="run(dash)">↻ Refresh</button>
+  </div>
+
+  <div class="kpi-grid">
+    <div class="kpi" style="--kpi-color:${c.ac}">
+      <div class="kpi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+      <small>Total Students</small><strong>${esc(s.students)}</strong>
+      <div class="kpi-sub">Registered residents</div>
+    </div>
+    <div class="kpi" style="--kpi-color:${c.green}">
+      <div class="kpi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2h18"/><rect x="3" y="6" width="18" height="16" rx="2"/><path d="M16 10c0 2.2-4 6-4 6s-4-3.8-4-6a4 4 0 0 1 8 0z"/></svg></div>
+      <small>Total Meals</small><strong>${esc(s.meals)}</strong>
+      <div class="kpi-sub">Meals served</div>
+    </div>
+    <div class="kpi" style="--kpi-color:${c.orange}">
+      <div class="kpi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div>
+      <small>Attendance</small><strong>${esc(s.attendance_pct)}%</strong>
+      <div class="kpi-sub">Overall attendance rate</div>
+    </div>
+    <div class="kpi" style="--kpi-color:${c.ac2}">
+      <div class="kpi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></div>
+      <small>Avg Rating</small><strong>${esc(s.avg_rating)}</strong>
+      <div class="kpi-sub">Out of 5 stars</div>
+    </div>
+    <div class="kpi" style="--kpi-color:${c.red}">
+      <div class="kpi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg></div>
+      <small>Food Waste</small><strong>${esc(s.waste_kg)} kg</strong>
+      <div class="kpi-sub">Total waste recorded</div>
+    </div>
+  </div>
+
+  <div class="chart-grid">
+    <div class="card">
+      <div class="card-header"><h3>🗑 Waste per Dish (kg)</h3><span class="badge">Bar</span></div>
+      <canvas id="ch-waste" height="200"></canvas>
+    </div>
+    <div class="card">
+      <div class="card-header"><h3>⭐ Average Rating per Meal</h3><span class="badge">Line</span></div>
+      <canvas id="ch-rating" height="200"></canvas>
+    </div>
+  </div>
+
+  <div class="chart-grid">
+    <div class="card">
+      <div class="card-header"><h3>🍽 Waste Distribution</h3><span class="badge">Doughnut</span></div>
+      <canvas id="ch-pie" height="200"></canvas>
+    </div>
+    <div class="card">
+      <div class="card-header"><h3>📊 Top 5 Most Wasted Dishes</h3><span class="badge">Table</span></div>
+      <div id="top5-wrap"></div>
+    </div>
+  </div>`;
+
+  // Waste bar
+  const wl = d.waste.map(r => r.DishName);
+  const wv = d.waste.map(r => +r.TotalWaste);
+  barChart('ch-waste', wl, wv, 'Waste (kg)', c.red);
+
+  // Rating line
+  const rl = d.ratings.map(r => r.Meal);
+  const rv = d.ratings.map(r => +r.AvgRating);
+  lineChart('ch-rating', rl, rv, 'Avg Rating', c.ac2);
+
+  // Doughnut
+  const top5 = d.waste.slice(0,5);
+  doughnutChart('ch-pie', top5.map(r=>r.DishName), top5.map(r=>+r.TotalWaste));
+
+  // Top 5 table
+  richTable(top5, $('#top5-wrap'), {pageSize:5});
+
+  // Animate KPI numbers
+  $$('.kpi strong').forEach(el => {
+    const target = parseFloat(el.textContent.replace('%',''));
+    if(isNaN(target)||target===0) return;
+    let start = 0, duration = 900, step = 16;
+    const unit = el.textContent.includes('%') ? '%' : '';
+    const timer = setInterval(() => {
+      start += target / (duration/step);
+      if(start >= target) { el.textContent = esc(el.textContent); clearInterval(timer); return; }
+      el.textContent = (Number.isInteger(target) ? Math.floor(start) : start.toFixed(1)) + unit;
+    }, step);
+  });
+
+  rebuildCharts = () => {
+    barChart('ch-waste', wl, wv, 'Waste (kg)', getColors().red);
+    lineChart('ch-rating', rl, rv, 'Avg Rating', getColors().ac2);
+    doughnutChart('ch-pie', top5.map(r=>r.DishName), top5.map(r=>+r.TotalWaste));
+  };
+}
+
+/* ══════════════════════════════════════
+   REPORTS
+══════════════════════════════════════ */
+const REPORT_NAMES = [
+  'Attendance per Meal','Hostel-wise Attendance %','Avg Rating per Meal',
+  'Total Waste per Dish','Waste > 15%','Prepared vs Consumed',
+  'Low Stock Ingredients','Absences per Student'
+];
+let currentReportData = [], reportSortCol = null, reportAsc = true;
+
+async function reports() {
+  const view = $('#view');
+  view.innerHTML = loading();
+  const list = await api('/api/reports');
+
+  view.innerHTML = `
+  <div class="page-header">
+    <div>
+      <h2>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        Reports
+      </h2>
+      <div class="subtitle">Analytical reports across all hostel mess data</div>
+    </div>
+    <div class="flex-gap">
+      <button class="btn btn-ghost" id="export-btn">⬇ Export CSV</button>
+    </div>
+  </div>
+
+  <div class="report-bar">
+    ${list.map((t,i)=>`<button class="report-btn${i===0?' on':''}" data-ri="${i}">${esc(REPORT_NAMES[i]||t)}</button>`).join('')}
+    <div class="search-box">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input id="rep-search" type="text" placeholder="Filter rows…">
+    </div>
+  </div>
+
+  <div id="rep-chart-row" class="report-chart-row" style="display:none">
+    <div class="card"><div class="card-header"><h3 id="rep-chart-title">Chart</h3><span class="badge">Bar</span></div><canvas id="rep-bar" height="200"></canvas></div>
+    <div class="card"><div class="card-header"><h3>Distribution</h3><span class="badge">Doughnut</span></div><canvas id="rep-pie" height="200"></canvas></div>
+  </div>
+
+  <div class="card"><div id="rep-tbl"></div></div>`;
+
+  async function loadReport(i) {
+    $$('.report-btn').forEach(b => b.classList.toggle('on', +b.dataset.ri===+i));
+    $('#rep-tbl').innerHTML = loading();
+    $('#rep-chart-row').style.display = 'none';
+    const data = await api('/api/report/'+i);
+    currentReportData = data;
+    renderRepTable(data);
+    // try to draw charts if data has numeric columns
+    if(data.length) {
+      const keys = Object.keys(data[0]);
+      const numKey = keys.find(k => typeof data[0][k]==='number' || !isNaN(parseFloat(data[0][k])));
+      const lblKey = keys[0];
+      if(numKey && lblKey !== numKey) {
+        const c = getColors();
+        const labels = data.slice(0,10).map(r=>String(r[lblKey]).slice(0,18));
+        const values = data.slice(0,10).map(r=>parseFloat(r[numKey])||0);
+        $('#rep-chart-row').style.display = 'grid';
+        $('#rep-chart-title').textContent = `${REPORT_NAMES[i]||''} — ${numKey}`;
+        barChart('rep-bar', labels, values, numKey, c.ac);
+        doughnutChart('rep-pie', labels, values);
+      }
+    }
+  }
+
+  function renderRepTable(data) {
+    const q = ($('#rep-search').value||'').toLowerCase();
+    const filtered = q ? data.filter(r => Object.values(r).some(v=>String(v).toLowerCase().includes(q))) : data;
+    richTable(filtered, $('#rep-tbl'), {pageSize:15});
+  }
+
+  $('#rep-search').oninput = () => renderRepTable(currentReportData);
+
+  $$('.report-btn').forEach(b => b.onclick = () => run(()=>loadReport(+b.dataset.ri)));
+  await loadReport(0);
+
+  $('#export-btn').onclick = () => {
+    if(!currentReportData.length) return;
+    const keys = Object.keys(currentReportData[0]);
+    const csv = [keys.join(','), ...currentReportData.map(r=>keys.map(k=>JSON.stringify(r[k]??'')).join(','))].join('\n');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
+    a.download = 'report.csv'; a.click();
+    toast('CSV exported!');
+  };
+
+  rebuildCharts = () => {};
+}
+
+/* ══════════════════════════════════════
+   MANAGE DATA
+══════════════════════════════════════ */
+const TABLES = ['Hostel','Student','Menu','Meal','Dish','MealDish','Attendance','Feedback','FoodPreparation','FoodConsumption','FoodWaste','Ingredient','DishIngredient','Inventory'];
+
+async function manage(t='Student') {
+  const view = $('#view');
+  view.innerHTML = loading();
+  const [schm, rows] = await Promise.all([api('/api/schema/'+t), api('/api/table/'+t)]);
+  const pk = schm.filter(c=>c.k==='PRI').map(c=>c.name);
+
+  function field(c) {
+    if(c.type==='enum') {
+      const opts = [...c.ct.matchAll(/'([^']*)'/g)].map(m=>`<option>${esc(m[1])}</option>`).join('');
+      return `<label class="fl"><span>${c.name}${c.k==='PRI'?' ★':''}</span><select name="${c.name}">${opts}</select></label>`;
+    }
+    const type = c.type==='date'?'date':/int|decimal/.test(c.type)?'number':'text';
+    return `<label class="fl"><span>${c.name}${c.k==='PRI'?' ★':''}</span><input name="${c.name}" type="${type}" step="any" placeholder="${c.type}"></label>`;
+  }
+
+  view.innerHTML = `
+  <div class="page-header">
+    <div>
+      <h2>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+        Manage Data
+      </h2>
+      <div class="subtitle">View, add, and delete records across all tables</div>
+    </div>
+  </div>
+
+  <div class="manage-top">
+    <select class="table-select" id="ts">
+      ${TABLES.map(x=>`<option${x===t?' selected':''}>${x}</option>`).join('')}
+    </select>
+    <span class="kpi-sub" style="color:var(--mut)">${rows.length} row${rows.length!==1?'s':''} · ${schm.length} col${schm.length!==1?'s':''}</span>
+    <div class="search-box" style="margin-left:auto">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input id="mg-search" type="text" placeholder="Filter rows…">
+    </div>
+  </div>
+
+  <div class="card section-gap">
+    <div id="mg-tbl"></div>
+  </div>
+
+  <div class="add-form">
+    <h4>➕ Add new row to <strong>${esc(t)}</strong></h4>
+    <form id="mgf" autocomplete="off">
+      <div class="form-fields">${schm.map(field).join('')}</div>
+      <div style="margin-top:14px;display:flex;gap:10px;align-items:center">
+        <button class="btn" type="submit">Add Row</button>
+        <button class="btn btn-ghost" type="reset">Clear</button>
+        <span id="mg-msg" style="color:var(--red);font-size:13px"></span>
+      </div>
+    </form>
+  </div>`;
+
+  async function onDelete(r) {
+    const pkData = Object.fromEntries(pk.map(p=>[p,r[p]]));
+    await api('/api/table/'+t,{method:'DELETE',headers:H,body:JSON.stringify(pkData)});
+    await manage(t);
+  }
+
+  function renderMgTable(data) {
+    const q = ($('#mg-search')?.value||'').toLowerCase();
+    const filtered = q ? data.filter(r=>Object.values(r).some(v=>String(v).toLowerCase().includes(q))) : data;
+    richTable(filtered, $('#mg-tbl'), {pageSize:15, onDelete});
+  }
+
+  renderMgTable(rows);
+  $('#mg-search').oninput = () => renderMgTable(rows);
+  $('#ts').onchange = e => run(()=>manage(e.target.value));
+  $('#mgf').onsubmit = async e => {
+    e.preventDefault();
+    try {
+      const data = Object.fromEntries(new FormData(e.target));
+      await api('/api/table/'+t, {method:'POST', headers:H, body:JSON.stringify(data)});
+      toast(`Row added to ${t}`);
+      await manage(t);
+    } catch(x) { $('#mg-msg').textContent = x.message; toast(x.message,'err'); }
+  };
+
+  rebuildCharts = () => {};
+}
+
+/* ══════════════════════════════════════
+   ROUTER
+══════════════════════════════════════ */
+const run = f => f().catch(e => { toast(e.message,'err'); console.error(e); });
+const TABS = {dash, reports, manage};
+
+$$('nav a').forEach(a => a.onclick = () => {
+  $$('nav a').forEach(x => x.classList.toggle('on', x===a));
+  run(()=>TABS[a.dataset.t]());
+});
+
+run(dash);
+</script>
+</body>
+</html>
