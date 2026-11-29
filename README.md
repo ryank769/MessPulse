@@ -1,6 +1,6 @@
-# Hostel Mess Management System
+# MessPulse — Hostel Mess Management System
 
-A full-stack web application for managing hostel mess operations, tracking meal attendance, student feedback, food preparation/consumption/waste, and ingredient inventory. Built with a **React + Vite** frontend and a **Flask + MySQL** backend.
+**MessPulse** is a full-stack web application for managing hostel mess operations, tracking meal attendance, student feedback, food preparation/consumption/waste, and ingredient inventory. Built with a **React + Vite** frontend and a **Flask + MySQL** backend.
 
 ## Features
 

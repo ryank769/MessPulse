@@ -7,8 +7,8 @@ export default function Sidebar({ activeTab, onTabChange, onToggleTheme }) {
           <polyline points="9 22 9 12 15 12 15 22" />
         </svg>
         <div>
-          <span>Hostel Mess</span>
-          <small>Management System</small>
+          <span>MessPulse</span>
+          <small>Hostel Mess Manager</small>
         </div>
       </div>
 
